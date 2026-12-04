@@ -12,7 +12,6 @@
 <p align="center">
   <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-vanilla-F7DF1E?logo=javascript&logoColor=black">
   <img alt="Supabase" src="https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?logo=supabase&logoColor=white">
-  <img alt="Claude API" src="https://img.shields.io/badge/IA-Claude_API-D97757?logo=anthropic&logoColor=white">
   <img alt="GitHub Pages" src="https://img.shields.io/badge/deploy-GitHub_Pages-222222?logo=githubpages&logoColor=white">
   <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-1.7.1-f7a8a3">
 </p>
@@ -38,7 +37,7 @@
 - **Orçamentos mensais:** valor total do mês e valores por categoria.
 - **Eventos:** viagens ou ocasiões com emoji, orçamento próprio, datas e categorias. Cada despesa pode ficar ligada a um evento.
 - **Painel e relatório:** estado do orçamento e despesas recentes.
-- **Leitura de recibos com IA:** fotografa um recibo e o Claude preenche o valor, o estabelecimento, a data e a categoria sugerida.
+- **Integração com a Wallet do iPhone:** as compras pagas com a Wallet entram sozinhas como despesas, sem preenchimento manual.
 - **Sincronização em tempo real** entre os dois dispositivos.
 - **Exportação para Excel** como cópia de segurança local.
 - **Atalho no telemóvel:** pode ser adicionada ao ecrã principal como uma app.
@@ -50,21 +49,19 @@
 | Front-end | HTML, CSS e JavaScript, sem framework nem passo de build |
 | Autenticação | Supabase Auth com Google OAuth |
 | Base de dados | Supabase (PostgreSQL) com Row Level Security, funções RPC e Realtime |
-| IA | API do Claude (Anthropic), com envio de imagem |
 | Exportação | SheetJS |
 | Alojamento | GitHub Pages |
 | Desenvolvimento | Claude Code |
 
 ## Arquitetura
 
-A app corre inteiramente no browser e fala diretamente com o Supabase e com a API do Claude, sem servidor próprio.
+A app corre inteiramente no browser e fala diretamente com o Supabase, sem servidor próprio.
 
 ```mermaid
 flowchart LR
     U["Browser / telemóvel"] -->|"Login com Google"| A["Supabase Auth"]
     U -->|"Consultas e RPC"| D[("Supabase PostgreSQL + RLS")]
     D -->|"Realtime: alterações do casal"| U
-    U -->|"Foto do recibo"| C["API do Claude"]
 ```
 
 - **Isolamento por casal:** todas as tabelas têm Row Level Security. Cada utilizador só vê as linhas do seu casal, através da função `my_couple_id()`, que lê o `couple_id` do perfil autenticado.
@@ -102,7 +99,6 @@ Coinple/
     │   ├── config.js        # URL e chave pública do Supabase, versão da app
     │   ├── auth.js          # login com Google via Supabase
     │   ├── db.js            # acesso aos dados, RPC e Realtime
-    │   ├── ai.js            # leitura de recibos com o Claude
     │   ├── state.js
     │   ├── utils.js
     │   └── navigation.js
@@ -147,19 +143,13 @@ npx serve -l 3457 .
 
 Abra [http://localhost:3457](http://localhost:3457).
 
-### 4. Leitura de recibos (opcional)
-
-Nas **Definições** da app, cole uma chave da API da Anthropic. A chave fica guardada apenas no `localStorage` do browser.
-
 ## Segurança e privacidade
 
 - A `anon key` em `config.js` é pública por natureza: o acesso aos dados é controlado pelas políticas de Row Level Security, não pela chave.
 - Cada casal só consegue ler e escrever os seus próprios dados.
-- A chave da Anthropic nunca é enviada para o Supabase. Fica no browser de quem a introduziu e é usada apenas nos pedidos à API do Claude.
 
 ## Próximos passos
 
-- Mover a chamada à API do Claude para uma Supabase Edge Function, para que a chave deixe de ficar no browser.
 - Adicionar um service worker para uso offline.
 - Adicionar testes automáticos.
 
